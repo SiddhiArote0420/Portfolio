@@ -888,11 +888,11 @@ function submitPortfolioContactForm(event) {
         var receiverEmail = (portfolioJsonData && portfolioJsonData.profile && portfolioJsonData.profile.email)
             ? String(portfolioJsonData.profile.email).replace(/^\s+|\s+$/g, '')
             : 'siddhiarote5@gmail.com';
-        var formSubmitUrl = 'https://formsubmit.co/ajax/' + encodeURIComponent(receiverEmail);
+        var formSubmitUrl = 'https://formsubmit.co/ajax/' + receiverEmail;
         requestPromise = fetch(formSubmitUrl, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json; charset=UTF-8',
+                'Content-Type': 'application/json',
                 'Accept': 'application/json'
             },
             body: JSON.stringify({
@@ -952,10 +952,27 @@ function submitPortfolioContactForm(event) {
                     form.reset();
                 }
             } else {
+                var serverMsg = (result.data && (result.data.message || result.data.error))
+                    ? String(result.data.message || result.data.error)
+                    : '';
+                var displayError = 'Sorry, your message could not be sent. Please try again.';
+                if (serverMsg) {
+                    var lowerMsg = serverMsg.toLowerCase();
+                    if (lowerMsg.indexOf('activation') !== -1) {
+                        displayError = 'One-time email activation required: please check siddhiarote5@gmail.com for the FormSubmit "Activate Form" email, click Activate, and try again.';
+                    } else if (lowerMsg.indexOf('web server') !== -1) {
+                        displayError = 'Contact form requires a live web server (e.g. GitHub Pages) and cannot send when opened as a local HTML file.';
+                    } else if (serverMsg !== displayError) {
+                        displayError = serverMsg;
+                    }
+                }
+                if (window.console && console.error) {
+                    console.error('Portfolio contact form error:', result);
+                }
                 setContactStatusMessage(
                     statusEl,
                     'error',
-                    'Sorry, your message could not be sent. Please try again.'
+                    displayError
                 );
             }
         })

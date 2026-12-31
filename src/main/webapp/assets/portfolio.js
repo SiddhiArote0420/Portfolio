@@ -885,25 +885,23 @@ function submitPortfolioContactForm(event) {
 
     var requestPromise;
     if (useStaticDirectEmail) {
-        var receiverEmail = (portfolioJsonData && portfolioJsonData.profile && portfolioJsonData.profile.email)
-            ? String(portfolioJsonData.profile.email).replace(/^\s+|\s+$/g, '')
-            : 'siddhiarote5@gmail.com';
-        var formSubmitUrl = 'https://formsubmit.co/ajax/' + receiverEmail;
-        requestPromise = fetch(formSubmitUrl, {
+        var web3FormsKey = (window.WEB3FORMS_ACCESS_KEY && String(window.WEB3FORMS_ACCESS_KEY).replace(/^\s+|\s+$/g, ''))
+            ? String(window.WEB3FORMS_ACCESS_KEY).replace(/^\s+|\s+$/g, '')
+            : '23638a90-28e8-4b9f-b9a9-763ffb19437b';
+        requestPromise = fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
             },
             body: JSON.stringify({
+                access_key: web3FormsKey,
                 name: nameVal,
                 email: emailVal,
-                _replyto: emailVal,
-                subject: subjectVal,
-                _subject: '[Portfolio Contact] ' + subjectVal + ' - from ' + nameVal,
-                message: messageVal,
-                _template: 'table',
-                _captcha: 'false'
+                from_name: nameVal,
+                replyto: emailVal,
+                subject: '[Portfolio Contact] ' + subjectVal + ' - from ' + nameVal,
+                message: messageVal
             })
         });
     } else {
